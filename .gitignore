@@ -34,3 +34,7 @@ reports/
 Thumbs.db
 .vscode/
 .idea/
+
+# Terraform plan files
+tfplan
+*.tfplan

@@ -1,0 +1,44 @@
+﻿tls_private_key.ssh: Creating...
+tls_private_key.ssh: Creation complete after 0s [id=f1e72aeba2f2e99589a3df46919b0f6ef10dfaa1]
+local_sensitive_file.private_key: Creating...
+local_sensitive_file.private_key: Creation complete after 0s [id=2a5c8b0c932e22c96b497f11485b397aa440d664]
+aws_key_pair.deployer: Creating...
+aws_vpc.main: Creating...
+aws_key_pair.deployer: Creation complete after 2s [id=taskmanager-key]
+aws_vpc.main: Still creating... [00m10s elapsed]
+aws_vpc.main: Creation complete after 15s [id=vpc-048092dab3689f22b]
+aws_internet_gateway.igw: Creating...
+aws_subnet.public[1]: Creating...
+aws_subnet.public[0]: Creating...
+aws_security_group.app: Creating...
+aws_internet_gateway.igw: Creation complete after 2s [id=igw-010889e96340bd96a]
+aws_route_table.public: Creating...
+aws_route_table.public: Creation complete after 2s [id=rtb-0389fec79c0af6046]
+aws_security_group.app: Creation complete after 6s [id=sg-087fa545e970d7acd]
+aws_subnet.public[1]: Still creating... [00m10s elapsed]
+aws_subnet.public[0]: Still creating... [00m10s elapsed]
+aws_subnet.public[0]: Creation complete after 13s [id=subnet-0e750304dc5377410]
+aws_subnet.public[1]: Creation complete after 13s [id=subnet-0d1bdc6fdbc03d89b]
+aws_route_table_association.public[0]: Creating...
+aws_route_table_association.public[1]: Creating...
+aws_instance.app: Creating...
+aws_route_table_association.public[0]: Creation complete after 1s [id=rtbassoc-0bb5e7c450dd9e42d]
+aws_route_table_association.public[1]: Creation complete after 1s [id=rtbassoc-01a555a07023d4855]
+aws_instance.app: Still creating... [00m10s elapsed]
+aws_instance.app: Creation complete after 16s [id=i-0b4ce4b08ab8dc041]
+local_file.ansible_inventory: Creating...
+local_file.ansible_inventory: Creation complete after 0s [id=2c25aac5e550a2d50fcb2d9bcf4b31049c4fb6b9]
+
+Apply complete! Resources: 13 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+ansible_inventory_file = "./../ansible/inventory/hosts.ini"
+app_server_public_ip = "44.192.126.189"
+app_url = "http://44.192.126.189"
+public_subnet_ids = [
+  "subnet-0e750304dc5377410",
+  "subnet-0d1bdc6fdbc03d89b",
+]
+ssh_command = "ssh -i terraform/taskmanager-key.pem ubuntu@44.192.126.189"
+vpc_id = "vpc-048092dab3689f22b"
