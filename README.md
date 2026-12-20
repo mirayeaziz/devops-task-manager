@@ -1,9 +1,11 @@
-﻿# âœ… Task Manager â€” Full DevOps Project
+# Task Manager - DevOps Semester Project
 
-**Student:** Miraye Aziz (SP23-BSE-059) Â· **University:** COMSATS University Islamabad, Wah Campus
-**Lab Instructor:** Mr. Ikram-ul-Haq Â· **Theory Instructor:** Mr. Muhammad Ibrahim
+Student: Miraye Aziz (SP23-BSE-059)  
+University: COMSATS University Islamabad, Wah Campus  
+Lab Instructor: Mr. Ikram-ul-Haq  
+Theory Instructor: Mr. Muhammad Ibrahim
 
-A 3-tier web application (**Nginx frontend â†’ Node.js/Express API â†’ PostgreSQL**) wrapped in a complete,
+A 3-tier web application (Nginx frontend -> Node.js/Express API -> PostgreSQL) wrapped in a complete,
 automated DevOps setup: Git/GitHub, Docker, Kubernetes, Terraform, Ansible, GitHub Actions, Jenkins,
 Playwright/Selenium/Pylenium, Prometheus/Grafana/Loki and SonarQube/Trivy (+ extra DevSecOps tools).
 
@@ -52,7 +54,7 @@ flowchart LR
 | Containers | Docker, Docker Compose, Docker Hub | Multi-stage builds, non-root users, one command to run all tiers |
 | Orchestration | Kubernetes (Minikube locally, kind in CI) | Deployments, Services, ConfigMap, Secret, PV/PVC, probes, HPA |
 | IaC | Terraform | VPC, 2 subnets, IGW, route table, security group, key pair, EC2, outputs |
-| Config mgmt | Ansible (roles + Vault) | Installs packages, users, firewall, Docker, deploys app â€” nothing by hand |
+| Config mgmt | Ansible (roles + Vault) | Installs packages, users, firewall, Docker, deploys app - nothing by hand |
 | CI/CD | GitHub Actions + Jenkins (JCasC) | Same stages in both; triggered on every push / PR |
 | Testing | Playwright, Selenium, Pylenium, node:test | UI tests for signup, login, add, view, delete; unit tests |
 | Monitoring | Prometheus, Grafana, Alertmanager, node-exporter, cAdvisor | CPU, memory, requests, response time, container health, alerts |
@@ -90,7 +92,7 @@ docker compose ps
 ### Monitoring (separate stack)
 ```powershell
 docker compose -f docker-compose.monitoring.yml --env-file .env up -d
-# Prometheus http://localhost:9090 Â· Grafana http://localhost:3001 (admin / GRAFANA_ADMIN_PASSWORD) Â· Alertmanager http://localhost:9093
+# Prometheus http://localhost:9090, Grafana http://localhost:3001 (admin / GRAFANA_ADMIN_PASSWORD), Alertmanager http://localhost:9093
 ```
 
 ### Kubernetes (Minikube)
@@ -104,7 +106,7 @@ minikube service frontend -n taskmanager
 
 ### Jenkins + SonarQube
 ```powershell
-.\scripts\start-ci.ps1          # Jenkins http://localhost:8090 Â· SonarQube http://localhost:9000
+.\scripts\start-ci.ps1          # Jenkins http://localhost:8090, SonarQube http://localhost:9000
 ```
 
 ### Terraform + Ansible (AWS)
@@ -129,7 +131,7 @@ cd tests/pylenium; pytest -v
 
 | # | Stage | Tool | Fails the build when |
 |---|---|---|---|
-| 1 | Checkout | actions/checkout, Jenkins SCM | â€” |
+| 1 | Checkout | actions/checkout, Jenkins SCM | - |
 | 2 | Secret scan | Gitleaks | a secret is committed |
 | 3 | Unit tests | node:test | any test fails |
 | 4 | Dependency scan | npm audit | critical vulnerable package |
@@ -139,25 +141,25 @@ cd tests/pylenium; pytest -v
 | 8 | Build | Docker | build error |
 | 9 | Image scan | Trivy | CRITICAL CVE (fixable) |
 | 10 | UI tests | Playwright, Selenium, (Pylenium) | any UI test fails |
-| 11 | Push | Docker Hub | â€” (only on `main` / `dev`) |
+| 11 | Push | Docker Hub | - (only on `main` / `dev`) |
 | 12 | Deploy | kind Kubernetes (Actions), Docker staging (Jenkins) | rollout or smoke test fails |
 
 ## 6. Security measures
-- **Code:** SonarQube quality gate, Gitleaks secret scanning, npm audit, input validation, bcrypt password hashing, JWT, Helmet headers, parameterised SQL.
-- **Containers:** multi-stage builds, non-root users (`node`, nginx `101`), read-only filesystem, `no-new-privileges`, resource limits, Trivy scan, Hadolint.
-- **Kubernetes:** Secrets (created at deploy time, not in Git), `runAsNonRoot`, `readOnlyRootFilesystem`, `drop: ALL` capabilities, seccomp, resource limits, probes, Pod Security labels.
-- **Cloud/IaC:** SSH only from my IP, IMDSv2 required, encrypted EBS, generated SSH key not committed, Checkov + Trivy config scans.
-- **Ansible:** Vault-encrypted secrets, UFW firewall, SSH password login disabled, fail2ban, unattended upgrades.
-- **Pipeline:** GitHub Secrets / Jenkins credentials, `.gitignore` for secrets, branch protection on `main`, least-privilege workflow permissions.
+- Code: SonarQube quality gate, Gitleaks secret scanning, npm audit, input validation, bcrypt password hashing, JWT, Helmet headers, parameterised SQL.
+- Containers: multi-stage builds, non-root users (`node`, nginx `101`), read-only filesystem, `no-new-privileges`, resource limits, Trivy scan, Hadolint.
+- Kubernetes: Secrets (created at deploy time, not in Git), `runAsNonRoot`, `readOnlyRootFilesystem`, `drop: ALL` capabilities, seccomp, resource limits, probes, Pod Security labels.
+- Cloud/IaC: SSH only from my IP, IMDSv2 required, encrypted EBS, generated SSH key not committed, Checkov + Trivy config scans.
+- Ansible: Vault-encrypted secrets, UFW firewall, SSH password login disabled, fail2ban, unattended upgrades.
+- Pipeline: GitHub Secrets / Jenkins credentials, `.gitignore` for secrets, branch protection on `main`, least-privilege workflow permissions.
 
 ## 7. API
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
-| POST | `/api/auth/signup` | â€“ | Create account, returns JWT |
-| POST | `/api/auth/login` | â€“ | Login, returns JWT |
+| POST | `/api/auth/signup` | - | Create account, returns JWT |
+| POST | `/api/auth/login` | - | Login, returns JWT |
 | GET | `/api/tasks` | JWT | List my tasks |
 | POST | `/api/tasks` | JWT | Add a task |
 | DELETE | `/api/tasks/:id` | JWT | Delete a task |
-| GET | `/health` | â€“ | Liveness / readiness (checks DB) |
-| GET | `/metrics` | â€“ | Prometheus metrics |
+| GET | `/health` | - | Liveness / readiness (checks DB) |
+| GET | `/metrics` | - | Prometheus metrics |

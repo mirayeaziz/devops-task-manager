@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "taskmanager-backend",
   "version": "1.0.0",
   "description": "Task Manager REST API (Express + PostgreSQL) with health, Prometheus metrics and JSON logs",

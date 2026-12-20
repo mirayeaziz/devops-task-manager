@@ -1,4 +1,4 @@
-﻿# Jenkins Configuration as Code: admin user, credentials and the pipeline job are created automatically.
+# Jenkins Configuration as Code: admin user, credentials and the pipeline job are created automatically.
 jenkins:
   systemMessage: "Task Manager CI/CD - configured as code (JCasC)"
   numExecutors: 2
