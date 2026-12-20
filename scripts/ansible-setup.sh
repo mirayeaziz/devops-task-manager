@@ -14,12 +14,12 @@ if [ ! -f "$ANSIBLE_VAULT_PASSWORD_FILE" ]; then
   echo "Created vault password file in WSL home"
 fi
 
-if [ ! -f group_vars/all/vault.yml ]; then
+if [ ! -f inventory/group_vars/all/vault.yml ]; then
   printf 'vault_db_password: "%s"\nvault_jwt_secret: "%s"\n' "$(openssl rand -hex 16)" "$(openssl rand -hex 32)" \
-    | ansible-vault encrypt --output group_vars/all/vault.yml -
-  echo "Created encrypted group_vars/all/vault.yml"
+    | ansible-vault encrypt --output inventory/group_vars/all/vault.yml -
+  echo "Created encrypted inventory/group_vars/all/vault.yml"
 fi
-head -1 group_vars/all/vault.yml
+head -1 inventory/group_vars/all/vault.yml
 
 INV=inventory/hosts.ini
 [ -f "$INV" ] || INV=inventory/hosts.ini.example
