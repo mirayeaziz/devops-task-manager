@@ -1,0 +1,12 @@
+# Alertmanager groups alerts and sends notifications.
+# For the demo, alerts are visible in the Alertmanager UI (http://localhost:9093).
+# To send real notifications, add an email / Slack receiver here.
+route:
+  receiver: default
+  group_by: [alertname]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 1h
+
+receivers:
+  - name: default

@@ -1,0 +1,12 @@
+# Non-secret settings shared by the pods
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: taskmanager-config
+  namespace: taskmanager
+data:
+  DB_HOST: "postgres"
+  DB_PORT: "5432"
+  DB_NAME: "taskdb"
+  DB_USER: "taskuser"
+  LOG_LEVEL: "info"

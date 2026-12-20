@@ -1,0 +1,45 @@
+---
+- name: Update apt cache and install base packages
+  ansible.builtin.apt:
+    name: "{{ common_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Create deploy user (no password login)
+  ansible.builtin.user:
+    name: "{{ deploy_user }}"
+    shell: /bin/bash
+    create_home: true
+    password_lock: true
+
+- name: Firewall - allow SSH
+  community.general.ufw:
+    rule: allow
+    port: "22"
+    proto: tcp
+
+- name: Firewall - allow HTTP
+  community.general.ufw:
+    rule: allow
+    port: "80"
+    proto: tcp
+
+- name: Firewall - allow node exporter
+  community.general.ufw:
+    rule: allow
+    port: "9100"
+    proto: tcp
+
+- name: Firewall - enable with default deny
+  community.general.ufw:
+    state: enabled
+    policy: deny
+
+- name: Disable SSH password authentication
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: "^#?PasswordAuthentication"
+    line: "PasswordAuthentication no"
+    mode: "0644"
+  notify: Restart ssh

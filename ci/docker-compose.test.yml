@@ -1,0 +1,12 @@
+# Override for CI test runs: no host ports (avoids clashes), own network for test containers
+services:
+  frontend:
+    ports: !reset []
+    networks: [taskmanager-net, test-net]
+  backend:
+    networks: [backend-net, taskmanager-net]
+
+networks:
+  taskmanager-net:
+    name: ${COMPOSE_PROJECT_NAME:-test}-app-net
+  test-net:

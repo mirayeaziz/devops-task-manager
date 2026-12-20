@@ -1,0 +1,41 @@
+# CI server stack: Jenkins + SonarQube (separate from the app and from monitoring)
+# Start with:  .\scripts\start-ci.ps1
+name: ci
+
+services:
+  sonarqube:
+    image: sonarqube:community
+    container_name: sonarqube
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    ports: ["9000:9000"]
+    volumes:
+      - sonar-data:/opt/sonarqube/data
+      - sonar-extensions:/opt/sonarqube/extensions
+    networks: [ci-net]
+
+  jenkins:
+    build: ./jenkins
+    image: taskmanager-jenkins:latest
+    container_name: jenkins
+    group_add: ["0"]          # access to the Docker socket without running Jenkins as root
+    environment:
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:?set in .env}
+      SONAR_TOKEN: ${SONAR_TOKEN:-not-set}
+      DOCKERHUB_USER: ${DOCKERHUB_USER:-mirayeaziz}
+      DOCKERHUB_TOKEN: ${DOCKERHUB_TOKEN:-not-set}
+    ports: ["8090:8080"]
+    volumes:
+      - jenkins-home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [ci-net]
+    depends_on: [sonarqube]
+
+volumes:
+  jenkins-home:
+  sonar-data:
+  sonar-extensions:
+
+networks:
+  ci-net:
+    name: ci-net

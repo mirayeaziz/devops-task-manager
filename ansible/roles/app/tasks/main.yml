@@ -1,0 +1,39 @@
+---
+- name: Create application directory
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    mode: "0750"
+
+- name: Copy production docker-compose file
+  ansible.builtin.template:
+    src: docker-compose.prod.yml.j2
+    dest: "{{ app_dir }}/docker-compose.yml"
+    owner: "{{ deploy_user }}"
+    mode: "0640"
+
+- name: Write secrets file from Ansible Vault (readable only by owner)
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ app_dir }}/.env"
+    owner: "{{ deploy_user }}"
+    mode: "0600"
+  no_log: true
+
+- name: Pull latest images and start the app
+  ansible.builtin.command:
+    cmd: docker compose up -d --pull always --wait
+    chdir: "{{ app_dir }}"
+  register: compose_up
+  changed_when: "'Started' in compose_up.stderr or 'Recreated' in compose_up.stderr"
+
+- name: Check the app is healthy
+  ansible.builtin.uri:
+    url: http://localhost/nginx-health
+    status_code: 200
+  register: health
+  retries: 10
+  delay: 5
+  until: health.status == 200

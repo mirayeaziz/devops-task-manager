@@ -1,0 +1,19 @@
+---
+# Non-secret variables
+deploy_user: deploy
+app_dir: /opt/taskmanager
+dockerhub_user: mirayeaziz
+image_tag: latest
+db_user: taskuser
+db_name: taskdb
+common_packages:
+  - curl
+  - git
+  - htop
+  - ufw
+  - unattended-upgrades
+  - fail2ban
+
+# Secrets come from vault.yml (encrypted with Ansible Vault)
+db_password: "{{ vault_db_password }}"
+jwt_secret: "{{ vault_jwt_secret }}"

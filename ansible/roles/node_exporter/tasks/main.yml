@@ -1,0 +1,11 @@
+---
+# Exposes server CPU / memory / disk metrics on :9100 for Prometheus
+- name: Run node-exporter container
+  ansible.builtin.command:
+    cmd: >
+      docker run -d --name node-exporter --restart unless-stopped
+      --net host --pid host -v /:/host:ro,rslave
+      prom/node-exporter:latest --path.rootfs=/host
+  register: ne
+  changed_when: ne.rc == 0
+  failed_when: ne.rc != 0 and 'already in use' not in ne.stderr

@@ -1,0 +1,283 @@
+# CI/CD pipeline: Checkout -> Secret scan -> Unit tests + dependency audit -> Hadolint -> IaC scans
+#   -> SonarQube (quality gate) -> Build images -> Trivy image scan -> UI tests (Playwright, Selenium, Pylenium)
+#   -> Push to Docker Hub -> Deploy to Kubernetes.
+# The pipeline STOPS if any test fails or a CRITICAL vulnerability / failed quality gate is found.
+name: CI-CD Pipeline
+
+on:
+  push:
+    branches: [main, dev, "feature/**"]
+  pull_request:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOCKERHUB_USER: mirayeaziz
+  TAG: ${{ github.sha }}
+
+jobs:
+  # ------------------------------------------------------------------ STAGE 1
+  code-scan:
+    name: "1. Code checks: Gitleaks, unit tests, npm audit, Hadolint, IaC scans, SonarQube"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Secret scan (Gitleaks)
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest detect --source /repo --redact --verbose
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Backend unit tests
+        working-directory: app/backend
+        run: |
+          npm ci
+          npm test
+
+      - name: Dependency scan (npm audit - fail on critical)
+        working-directory: app/backend
+        run: npm audit --omit=dev --audit-level=critical
+
+      - name: Dockerfile lint (Hadolint)
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          recursive: true
+          failure-threshold: error
+
+      - name: IaC / config scan (Trivy config - fail on CRITICAL)
+        run: |
+          docker run --rm -v "$PWD:/src" aquasec/trivy:latest config \
+            --severity HIGH,CRITICAL --exit-code 0 /src
+          docker run --rm -v "$PWD:/src" aquasec/trivy:latest config \
+            --severity CRITICAL --exit-code 1 /src
+
+      - name: IaC scan (Checkov - report only)
+        run: |
+          docker run --rm -v "$PWD:/src" bridgecrew/checkov:latest \
+            -d /src/terraform -d /src/k8s --compact --quiet --soft-fail
+
+      - name: Ansible lint
+        continue-on-error: true
+        run: |
+          pip install --quiet ansible-lint
+          cd ansible && ansible-lint playbooks/site.yml
+
+      - name: Start SonarQube server
+        run: |
+          docker run -d --name sonarqube -p 9000:9000 \
+            -e SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true sonarqube:community
+          for i in $(seq 1 60); do
+            STATUS=$(curl -s http://localhost:9000/api/system/status | jq -r .status || true)
+            echo "SonarQube status: $STATUS"; [ "$STATUS" = "UP" ] && break; sleep 5
+          done
+
+      - name: SonarQube scan + Quality Gate
+        run: |
+          TOKEN=$(curl -s -u admin:admin -X POST "http://localhost:9000/api/user_tokens/generate?name=ci-$RANDOM" | jq -r .token)
+          test -n "$TOKEN" && test "$TOKEN" != "null"
+          docker run --rm --network host -v "$PWD:/usr/src" \
+            -e SONAR_HOST_URL=http://localhost:9000 -e SONAR_TOKEN="$TOKEN" \
+            sonarsource/sonar-scanner-cli:latest \
+            -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300
+          echo "## SonarQube results" >> $GITHUB_STEP_SUMMARY
+          curl -s -u "$TOKEN:" "http://localhost:9000/api/measures/component?component=taskmanager&metricKeys=bugs,vulnerabilities,code_smells,security_hotspots,coverage,duplicated_lines_density,ncloc" \
+            | jq -r '.component.measures[] | "- **\(.metric)**: \(.value)"' >> $GITHUB_STEP_SUMMARY
+          curl -s -u "$TOKEN:" "http://localhost:9000/api/qualitygates/project_status?projectKey=taskmanager" \
+            | jq -r '"- **Quality Gate**: \(.projectStatus.status)"' >> $GITHUB_STEP_SUMMARY
+
+  # ------------------------------------------------------------------ STAGE 2
+  build-scan-test:
+    name: "2. Build images, Trivy scan, UI tests, push to Docker Hub"
+    needs: code-scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Create runtime secrets (random, never stored)
+        run: |
+          {
+            echo "DOCKERHUB_USER=$DOCKERHUB_USER"
+            echo "TAG=$TAG"
+            echo "DB_PASSWORD=$(openssl rand -hex 16)"
+            echo "JWT_SECRET=$(openssl rand -hex 32)"
+          } > .env
+
+      - name: Build Docker images
+        run: |
+          docker compose build
+          docker tag $DOCKERHUB_USER/taskmanager-backend:$TAG  $DOCKERHUB_USER/taskmanager-backend:latest
+          docker tag $DOCKERHUB_USER/taskmanager-frontend:$TAG $DOCKERHUB_USER/taskmanager-frontend:latest
+          docker images | grep taskmanager
+
+      - name: Trivy image scan (report HIGH + CRITICAL)
+        run: |
+          mkdir -p reports
+          for img in backend frontend; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/reports:/reports" aquasec/trivy:latest image \
+              --severity HIGH,CRITICAL --ignore-unfixed --format table --output /reports/trivy-$img.txt \
+              $DOCKERHUB_USER/taskmanager-$img:$TAG
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/reports:/reports" aquasec/trivy:latest image \
+              --severity HIGH,CRITICAL --ignore-unfixed --format sarif --output /reports/trivy-$img.sarif \
+              $DOCKERHUB_USER/taskmanager-$img:$TAG
+            cat reports/trivy-$img.txt
+          done
+
+      - name: Upload Trivy results to GitHub Security tab
+        if: always() && github.event_name == 'push'
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: reports/trivy-backend.sarif
+          category: trivy-backend
+
+      - name: Trivy gate (FAIL on CRITICAL)
+        run: |
+          for img in backend frontend; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image \
+              --severity CRITICAL --ignore-unfixed --exit-code 1 --quiet \
+              $DOCKERHUB_USER/taskmanager-$img:$TAG
+          done
+
+      - name: Start the 3-tier app for testing
+        run: |
+          docker compose up -d --wait --wait-timeout 120
+          docker compose ps
+          curl -sf http://localhost:8080/api/../nginx-health
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: UI tests - Playwright
+        working-directory: tests/playwright
+        env:
+          CI: "true"
+          BASE_URL: http://localhost:8080
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: UI tests - Selenium
+        env:
+          BASE_URL: http://localhost:8080
+        run: |
+          pip install --quiet -r tests/selenium/requirements.txt
+          pytest tests/selenium -v --junitxml=reports/selenium.xml
+
+      - name: UI tests - Pylenium (bonus)
+        continue-on-error: true
+        working-directory: tests/pylenium
+        env:
+          BASE_URL: http://localhost:8080
+        run: pytest -v --junitxml=../../reports/pylenium.xml
+
+      - name: App logs (on failure)
+        if: failure()
+        run: docker compose logs --tail=100
+
+      - name: Upload test + security reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            reports/
+            tests/playwright/playwright-report/
+          retention-days: 14
+
+      - name: Save images for the deploy stage
+        run: docker save $DOCKERHUB_USER/taskmanager-backend:$TAG $DOCKERHUB_USER/taskmanager-frontend:$TAG | gzip > images.tar.gz
+
+      - name: Upload images artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: images
+          path: images.tar.gz
+          retention-days: 1
+
+      - name: Log in to Docker Hub
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push images to Docker Hub
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
+        run: |
+          for img in backend frontend; do
+            docker push $DOCKERHUB_USER/taskmanager-$img:$TAG
+            docker push $DOCKERHUB_USER/taskmanager-$img:latest
+          done
+
+  # ------------------------------------------------------------------ STAGE 3
+  deploy-k8s:
+    name: "3. Deploy to Kubernetes (kind cluster) + smoke test"
+    needs: build-scan-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download images
+        uses: actions/download-artifact@v4
+        with:
+          name: images
+
+      - name: Create Kubernetes cluster (kind)
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: taskmanager
+
+      - name: Load images into the cluster
+        run: |
+          docker load < images.tar.gz
+          kind load docker-image $DOCKERHUB_USER/taskmanager-backend:$TAG  --name taskmanager
+          kind load docker-image $DOCKERHUB_USER/taskmanager-frontend:$TAG --name taskmanager
+
+      - name: Deploy manifests
+        run: |
+          kubectl apply -f k8s/00-namespace.yaml -f k8s/01-configmap.yaml
+          kubectl -n taskmanager create secret generic taskmanager-secret \
+            --from-literal=DB_PASSWORD=$(openssl rand -hex 16) \
+            --from-literal=JWT_SECRET=$(openssl rand -hex 32)
+          kubectl apply -f k8s/02-postgres.yaml -f k8s/03-backend.yaml -f k8s/04-frontend.yaml
+          kubectl -n taskmanager set image deploy/backend  backend=$DOCKERHUB_USER/taskmanager-backend:$TAG
+          kubectl -n taskmanager set image deploy/frontend frontend=$DOCKERHUB_USER/taskmanager-frontend:$TAG
+          kubectl -n taskmanager rollout status deploy/postgres --timeout=180s
+          kubectl -n taskmanager rollout status deploy/backend  --timeout=180s
+          kubectl -n taskmanager rollout status deploy/frontend --timeout=180s
+          kubectl -n taskmanager get pods,svc,pvc -o wide
+
+      - name: Smoke test
+        run: |
+          kubectl -n taskmanager port-forward svc/frontend 8080:80 &
+          sleep 5
+          curl -sf http://localhost:8080/nginx-health
+          curl -s -X POST http://localhost:8080/api/auth/signup -H 'Content-Type: application/json' \
+            -d '{"username":"smoketest","password":"secret123"}' | grep -q token
+          echo "Deployment healthy" >> $GITHUB_STEP_SUMMARY

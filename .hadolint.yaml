@@ -1,0 +1,4 @@
+# Hadolint (Dockerfile linter) settings
+failure-threshold: error
+ignored:
+  - DL3018   # pinning apk package versions is not needed (no apk installs used)

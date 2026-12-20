@@ -1,0 +1,21 @@
+﻿{
+  "name": "taskmanager-backend",
+  "version": "1.0.0",
+  "description": "Task Manager REST API (Express + PostgreSQL) with health, Prometheus metrics and JSON logs",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1",
+    "pino": "^9.6.0",
+    "prom-client": "^15.1.3"
+  }
+}

@@ -1,0 +1,11 @@
+# Gitleaks secret scanning config: use default rules, ignore example placeholders
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Example files contain only placeholder values"
+paths = [
+  '''\.env\.example$''',
+  '''k8s/secret\.example\.yaml$''',
+  '''terraform/terraform\.tfvars\.example$''',
+]

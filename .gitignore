@@ -1,0 +1,36 @@
+# Secrets - never commit
+.env
+*.pem
+*.key
+id_rsa*
+.vault_pass*
+ansible/inventory/hosts.ini
+k8s/secret.yaml
+*.tfvars
+!*.tfvars.example
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+crash.log
+
+# Node / Python
+node_modules/
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+
+# Test output
+tests/playwright/test-results/
+tests/playwright/playwright-report/
+reports/
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Manager</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>✅ Task Manager</h1>
+    <div id="user-box" class="hidden">
+      <span>Hi, <b id="current-user"></b></span>
+      <button id="logout-btn" data-testid="logout-btn">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Login / signup -->
+    <section id="auth-section" class="card">
+      <h2 id="auth-title">Login</h2>
+      <form id="auth-form">
+        <input id="username" data-testid="username" placeholder="Username" autocomplete="username" required />
+        <input id="password" data-testid="password" type="password" placeholder="Password" autocomplete="current-password" required />
+        <button type="submit" id="auth-submit" data-testid="auth-submit">Login</button>
+      </form>
+      <p class="switch">
+        <span id="switch-text">No account?</span>
+        <a href="#" id="switch-mode" data-testid="switch-mode">Sign up</a>
+      </p>
+      <p id="auth-message" data-testid="auth-message" class="message"></p>
+    </section>
+
+    <!-- Tasks -->
+    <section id="tasks-section" class="card hidden">
+      <h2>My Tasks</h2>
+      <form id="task-form">
+        <input id="task-title" data-testid="task-input" placeholder="What do you need to do?" maxlength="200" required />
+        <button type="submit" data-testid="add-task-btn">Add</button>
+      </form>
+      <ul id="task-list" data-testid="task-list"></ul>
+      <p id="empty" class="muted" data-testid="empty-msg">No tasks yet.</p>
+    </section>
+  </main>
+
+  <footer>DevOps Semester Project · Miraye Aziz · SP23-BSE-059</footer>
+  <script src="app.js"></script>
+</body>
+</html>

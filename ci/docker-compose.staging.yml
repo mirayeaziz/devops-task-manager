@@ -1,0 +1,8 @@
+# Override for the Jenkins staging deployment: published on port 8081
+services:
+  frontend:
+    ports: !override ["8081:8080"]
+
+networks:
+  taskmanager-net:
+    name: staging-app-net
