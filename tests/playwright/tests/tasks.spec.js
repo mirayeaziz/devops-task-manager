@@ -42,14 +42,17 @@ test('user can add, view and delete tasks', async ({ page }) => {
   await page.getByTestId('password').fill(password);
   await page.getByTestId('auth-submit').click();
 
-  // add item
+  await expect(page.getByTestId('task-input')).toBeVisible();
+  const items = page.getByTestId('task-item');
+
+  // add item (wait for each one to appear before adding the next)
   await page.getByTestId('task-input').fill('Write DevOps report');
   await page.getByTestId('add-task-btn').click();
+  await expect(items).toHaveCount(1);
   await page.getByTestId('task-input').fill('Prepare for viva');
   await page.getByTestId('add-task-btn').click();
 
   // view list
-  const items = page.getByTestId('task-item');
   await expect(items).toHaveCount(2);
   await expect(page.getByTestId('task-list')).toContainText('Write DevOps report');
 
