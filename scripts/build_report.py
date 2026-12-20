@@ -12,23 +12,65 @@ from docx.shared import Pt, Inches, RGBColor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHOTS = os.path.join(ROOT, 'docs', 'screenshots')
-OUT = os.path.join(ROOT, 'docs', 'DevOps_Project_Report_Miraye_Aziz_SP23-BSE-059.docx')
+OUT = os.environ.get('REPORT_OUT') or os.path.join(ROOT, 'docs', 'DevOps_Project_Report_Miraye_Aziz_SP23-BSE-059.docx')
 
 doc = Document()
+
+
+def add_field(run, instr):
+    for tag, text in (('begin', None), (None, instr), ('separate', None), (None, '1'), ('end', None)):
+        if tag:
+            el = OxmlElement('w:fldChar')
+            el.set(qn('w:fldCharType'), tag)
+        elif text == instr:
+            el = OxmlElement('w:instrText')
+            el.set(qn('xml:space'), 'preserve')
+            el.text = instr
+        else:
+            el = OxmlElement('w:t')
+            el.text = text
+        run._r.append(el)
+
+
 for s in doc.sections:
-    s.left_margin = s.right_margin = Inches(1)
-    s.top_margin = s.bottom_margin = Inches(0.9)
+    s.page_width, s.page_height = Inches(8.27), Inches(11.69)   # A4
+    s.left_margin = Inches(1.25)
+    s.right_margin = Inches(1)
+    s.top_margin = s.bottom_margin = Inches(1)
+    s.different_first_page_header_footer = True                # no page number on title page
+    # visible page border around the margins
+    sectPr = s._sectPr
+    borders = OxmlElement('w:pgBorders')
+    borders.set(qn('w:offsetFrom'), 'text')
+    for side in ('top', 'left', 'bottom', 'right'):
+        b = OxmlElement(f'w:{side}')
+        b.set(qn('w:val'), 'single')
+        b.set(qn('w:sz'), '12')
+        b.set(qn('w:space'), '12')
+        b.set(qn('w:color'), '1E3A8A')
+        borders.append(b)
+    sectPr.append(borders)
+    fp = s.footer.paragraphs[0]
+    fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r = fp.add_run('Page ')
+    r.font.size = Pt(9)
+    r2 = fp.add_run()
+    r2.font.size = Pt(9)
+    add_field(r2, 'PAGE')
 
 st = doc.styles['Normal']
 st.font.name = 'Calibri'
 st.font.size = Pt(11)
 st.paragraph_format.space_after = Pt(6)
 st.paragraph_format.line_spacing = 1.15
+st.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
 for name, size in (('Heading 1', 16), ('Heading 2', 13), ('Heading 3', 11.5)):
     h = doc.styles[name]
     h.font.name = 'Calibri'
     h.font.size = Pt(size)
     h.font.color.rgb = RGBColor(0x1E, 0x3A, 0x8A)
+    h.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    h.paragraph_format.space_before = Pt(14 if name == 'Heading 1' else 10)
 
 fig_no = [0]
 tab_no = [0]
@@ -60,6 +102,7 @@ def numbered(items):
 def code(text):
     p = doc.add_paragraph()
     p.paragraph_format.left_indent = Inches(0.25)
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
     r = p.add_run(text)
     r.font.name = 'Consolas'
     r.font.size = Pt(9)
@@ -93,6 +136,7 @@ def table(headers, rows, widths=None, caption=None):
         cells = t.add_row().cells
         for i, v in enumerate(row):
             cells[i].text = ''
+            cells[i].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.LEFT
             run = cells[i].paragraphs[0].add_run(str(v))
             run.font.size = Pt(9.5)
     if widths:
@@ -120,38 +164,34 @@ def page_break():
 
 
 # ------------------------------------------------------------------ Title page
-for _ in range(3):
-    doc.add_paragraph()
-para('COMSATS University Islamabad, Wah Campus', bold=True, size=16, align=WD_ALIGN_PARAGRAPH.CENTER)
-para('Department of Computer Science', size=12, align=WD_ALIGN_PARAGRAPH.CENTER, after=40)
-para('DevOps Semester Project Report', bold=True, size=24, align=WD_ALIGN_PARAGRAPH.CENTER)
-para('Task Manager: A 3-Tier Web Application with a Complete, Automated DevOps Pipeline',
-     size=14, align=WD_ALIGN_PARAGRAPH.CENTER, after=50)
-info = [('Submitted by', 'Miraye Aziz'), ('Registration No.', 'SP23-BSE-059'),
-        ('Lab Instructor', 'Mr. Ikram-ul-Haq'), ('Theory Instructor', 'Mr. Muhammad Ibrahim'),
-        ('Repository', 'https://github.com/mirayeaziz/devops-task-manager'),
-        ('Date', '21 December 2026')]
-t = doc.add_table(rows=0, cols=2)
-t.alignment = WD_TABLE_ALIGNMENT.CENTER
-for k, v in info:
-    r = t.add_row().cells
-    r[0].text = k
-    r[0].paragraphs[0].runs[0].bold = True
-    r[1].text = v
-    r[0].width, r[1].width = Inches(1.8), Inches(4.2)
+C = WD_ALIGN_PARAGRAPH.CENTER
+para('', after=30)
+para('COMSATS UNIVERSITY ISLAMABAD', bold=True, size=20, align=C, after=2)
+para('Wah Campus', bold=True, size=15, align=C, after=2)
+para('Department of Computer Science', size=12, align=C, after=60)
+para('DevOps Semester Project Report', bold=True, size=26, align=C, after=10)
+para('Task Manager: A 3-Tier Web Application', size=15, align=C, after=2)
+para('with a Complete, Automated DevOps Pipeline', size=15, align=C, after=70)
+
+
+def title_block(label, lines, after=24):
+    para(label, bold=True, size=13, align=C, after=4)
+    for i, ln in enumerate(lines):
+        para(ln, size=12, align=C, after=after if i == len(lines) - 1 else 2)
+
+
+title_block('Submitted by', ['Miraye Aziz', 'SP23-BSE-059'])
+title_block('Submitted to', ['Mr. Ikram-ul-Haq (Lab Instructor)', 'Mr. Muhammad Ibrahim (Theory Instructor)'])
+title_block('Project Repository', ['github.com/mirayeaziz/devops-task-manager'], after=50)
+para('21 December 2026', bold=True, size=12, align=C)
 page_break()
 
 # ------------------------------------------------------------------ Contents
-doc.add_heading('Table of Contents', level=1)
-toc = ['1. Abstract', '2. Introduction', '3. Objectives', '4. Tools and Technologies', '5. System Architecture',
-       '6. Implementation', '   6.1 Module 1: Version Control', '   6.2 Module 2: Containerization',
-       '   6.3 Module 3: Orchestration', '   6.4 Module 4: Infrastructure as Code and Configuration Management',
-       '   6.5 Module 5: CI/CD Pipeline', '   6.6 Module 6: Automated Testing',
-       '   6.7 Module 7: Monitoring, Alerting and Logging', '   6.8 Module 8: DevSecOps',
-       '7. Results', '8. Security Analysis', '9. Challenges and Solutions', '10. Conclusion',
-       '11. Future Work', '12. References']
-for line in toc:
-    para(line, after=1)
+h = para('Table of Contents', bold=True, size=16, align=WD_ALIGN_PARAGRAPH.CENTER, after=12)
+h.runs[0].font.color.rgb = RGBColor(0x1E, 0x3A, 0x8A)
+toc_p = doc.add_paragraph()
+toc_p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+add_field(toc_p.add_run(), r'TOC \o "1-2" \h \z \u')
 page_break()
 
 # ------------------------------------------------------------------ 1 Abstract
