@@ -96,6 +96,9 @@ resource "aws_security_group" "app" {
     protocol    = "tcp"
     cidr_blocks = [var.my_ip_cidr]
   }
+  # Accepted risk (reviewed): the server must reach Ubuntu mirrors and Docker Hub,
+  # whose IP ranges change, so outbound internet is allowed. Inbound stays restricted.
+  #trivy:ignore:AVD-AWS-0104
   egress {
     description = "Outbound for package and image downloads"
     from_port   = 0
