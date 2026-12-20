@@ -1,4 +1,4 @@
-# Monitoring + logging stack. Runs SEPARATELY from the app and from CI/CD
+﻿# Monitoring + logging stack. Runs SEPARATELY from the app and from CI/CD
 # (its own compose project), so it keeps working even if the pipeline fails.
 # Start:  docker compose -f docker-compose.monitoring.yml up -d
 name: monitoring
@@ -44,7 +44,7 @@ services:
     image: prom/node-exporter:latest
     command: [--path.rootfs=/host]
     pid: host
-    volumes: ["/:/host:ro,rslave"]
+    volumes: ["/:/host:ro"]
     restart: unless-stopped
     networks: [monitoring-net]
 
