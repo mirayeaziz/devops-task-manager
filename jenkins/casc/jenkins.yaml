@@ -1,4 +1,4 @@
-# Jenkins Configuration as Code: admin user, credentials and the pipeline job are created automatically.
+﻿# Jenkins Configuration as Code: admin user, credentials and the pipeline job are created automatically.
 jenkins:
   systemMessage: "Task Manager CI/CD - configured as code (JCasC)"
   numExecutors: 2
@@ -39,7 +39,7 @@ jobs:
         branchSources {
           git {
             id('taskmanager-github')
-            remote('https://github.com/mirayaziz/devops-task-manager.git')
+            remote('https://github.com/mirayeaziz/devops-task-manager.git')
           }
         }
         triggers {

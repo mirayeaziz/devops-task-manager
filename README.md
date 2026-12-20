@@ -1,13 +1,13 @@
-# ✅ Task Manager — Full DevOps Project
+﻿# âœ… Task Manager â€” Full DevOps Project
 
-**Student:** Miraye Aziz (SP23-BSE-059) · **University:** COMSATS University Islamabad, Wah Campus
-**Lab Instructor:** Mr. Ikram-ul-Haq · **Theory Instructor:** Mr. Muhammad Ibrahim
+**Student:** Miraye Aziz (SP23-BSE-059) Â· **University:** COMSATS University Islamabad, Wah Campus
+**Lab Instructor:** Mr. Ikram-ul-Haq Â· **Theory Instructor:** Mr. Muhammad Ibrahim
 
-A 3-tier web application (**Nginx frontend → Node.js/Express API → PostgreSQL**) wrapped in a complete,
+A 3-tier web application (**Nginx frontend â†’ Node.js/Express API â†’ PostgreSQL**) wrapped in a complete,
 automated DevOps setup: Git/GitHub, Docker, Kubernetes, Terraform, Ansible, GitHub Actions, Jenkins,
 Playwright/Selenium/Pylenium, Prometheus/Grafana/Loki and SonarQube/Trivy (+ extra DevSecOps tools).
 
-![CI/CD](https://github.com/mirayaziz/devops-task-manager/actions/workflows/ci-cd.yml/badge.svg)
+![CI/CD](https://github.com/mirayeaziz/devops-task-manager/actions/workflows/ci-cd.yml/badge.svg)
 
 ---
 
@@ -52,7 +52,7 @@ flowchart LR
 | Containers | Docker, Docker Compose, Docker Hub | Multi-stage builds, non-root users, one command to run all tiers |
 | Orchestration | Kubernetes (Minikube locally, kind in CI) | Deployments, Services, ConfigMap, Secret, PV/PVC, probes, HPA |
 | IaC | Terraform | VPC, 2 subnets, IGW, route table, security group, key pair, EC2, outputs |
-| Config mgmt | Ansible (roles + Vault) | Installs packages, users, firewall, Docker, deploys app — nothing by hand |
+| Config mgmt | Ansible (roles + Vault) | Installs packages, users, firewall, Docker, deploys app â€” nothing by hand |
 | CI/CD | GitHub Actions + Jenkins (JCasC) | Same stages in both; triggered on every push / PR |
 | Testing | Playwright, Selenium, Pylenium, node:test | UI tests for signup, login, add, view, delete; unit tests |
 | Monitoring | Prometheus, Grafana, Alertmanager, node-exporter, cAdvisor | CPU, memory, requests, response time, container health, alerts |
@@ -90,7 +90,7 @@ docker compose ps
 ### Monitoring (separate stack)
 ```powershell
 docker compose -f docker-compose.monitoring.yml --env-file .env up -d
-# Prometheus http://localhost:9090 · Grafana http://localhost:3001 (admin / GRAFANA_ADMIN_PASSWORD) · Alertmanager http://localhost:9093
+# Prometheus http://localhost:9090 Â· Grafana http://localhost:3001 (admin / GRAFANA_ADMIN_PASSWORD) Â· Alertmanager http://localhost:9093
 ```
 
 ### Kubernetes (Minikube)
@@ -104,7 +104,7 @@ minikube service frontend -n taskmanager
 
 ### Jenkins + SonarQube
 ```powershell
-.\scripts\start-ci.ps1          # Jenkins http://localhost:8090 · SonarQube http://localhost:9000
+.\scripts\start-ci.ps1          # Jenkins http://localhost:8090 Â· SonarQube http://localhost:9000
 ```
 
 ### Terraform + Ansible (AWS)
@@ -129,7 +129,7 @@ cd tests/pylenium; pytest -v
 
 | # | Stage | Tool | Fails the build when |
 |---|---|---|---|
-| 1 | Checkout | actions/checkout, Jenkins SCM | — |
+| 1 | Checkout | actions/checkout, Jenkins SCM | â€” |
 | 2 | Secret scan | Gitleaks | a secret is committed |
 | 3 | Unit tests | node:test | any test fails |
 | 4 | Dependency scan | npm audit | critical vulnerable package |
@@ -139,7 +139,7 @@ cd tests/pylenium; pytest -v
 | 8 | Build | Docker | build error |
 | 9 | Image scan | Trivy | CRITICAL CVE (fixable) |
 | 10 | UI tests | Playwright, Selenium, (Pylenium) | any UI test fails |
-| 11 | Push | Docker Hub | — (only on `main` / `dev`) |
+| 11 | Push | Docker Hub | â€” (only on `main` / `dev`) |
 | 12 | Deploy | kind Kubernetes (Actions), Docker staging (Jenkins) | rollout or smoke test fails |
 
 ## 6. Security measures
@@ -154,10 +154,10 @@ cd tests/pylenium; pytest -v
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
-| POST | `/api/auth/signup` | – | Create account, returns JWT |
-| POST | `/api/auth/login` | – | Login, returns JWT |
+| POST | `/api/auth/signup` | â€“ | Create account, returns JWT |
+| POST | `/api/auth/login` | â€“ | Login, returns JWT |
 | GET | `/api/tasks` | JWT | List my tasks |
 | POST | `/api/tasks` | JWT | Add a task |
 | DELETE | `/api/tasks/:id` | JWT | Delete a task |
-| GET | `/health` | – | Liveness / readiness (checks DB) |
-| GET | `/metrics` | – | Prometheus metrics |
+| GET | `/health` | â€“ | Liveness / readiness (checks DB) |
+| GET | `/metrics` | â€“ | Prometheus metrics |
