@@ -150,7 +150,7 @@ cd tests/pylenium; pytest -v
 - Kubernetes: Secrets (created at deploy time, not in Git), `runAsNonRoot`, `readOnlyRootFilesystem`, `drop: ALL` capabilities, seccomp, resource limits, probes, Pod Security labels.
 - Cloud/IaC: SSH only from my IP, IMDSv2 required, encrypted EBS, generated SSH key not committed, Checkov + Trivy config scans.
 - Ansible: Vault-encrypted secrets, UFW firewall, SSH password login disabled, fail2ban, unattended upgrades.
-- Pipeline: GitHub Secrets / Jenkins credentials, `.gitignore` for secrets, branch protection on `main`, least-privilege workflow permissions.
+- Pipeline: GitHub Secrets / Jenkins credentials, `.gitignore` for secrets, least-privilege workflow permissions.
 
 ## 7. API
 

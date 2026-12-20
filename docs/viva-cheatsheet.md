@@ -7,7 +7,7 @@ Miraye Aziz, SP23-BSE-059
 "My project is a 3-tier Task Manager: an Nginx frontend, a Node.js Express API and a PostgreSQL database.
 Each tier runs in its own Docker container, and docker-compose runs all three together.
 
-The code is on GitHub with main, dev and feature branches. Changes go through pull requests, and main is protected.
+The code is on GitHub with main, dev and feature branches. Changes go through pull requests, and the pull request shows the pipeline result before merging.
 
 Every push or pull request starts the CI/CD pipeline in GitHub Actions, and the same stages are in a Jenkinsfile.
 First it scans the code: Gitleaks for leaked secrets, unit tests, npm audit for vulnerable packages, Hadolint for
