@@ -112,6 +112,10 @@ pipeline {
       steps {
         withCredentials([usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DH_USER', passwordVariable: 'DH_TOKEN')]) {
           sh '''
+            if [ "$DH_TOKEN" = "not-set" ]; then
+              echo "No Docker Hub token on this Jenkins. Push skipped (GitHub Actions publishes the images)."
+              exit 0
+            fi
             echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin
             for img in $BACKEND_IMG $FRONTEND_IMG; do
               docker push $img:$TAG
