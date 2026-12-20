@@ -1,0 +1,4 @@
+# Reviewed false positives: default login of the temporary SonarQube container used only inside CI (not a real secret)
+396af02579f594cac41f40d854f0b7cbb8fd9331:.github/workflows/ci-cd.yml:curl-auth-user:83
+396af02579f594cac41f40d854f0b7cbb8fd9331:.github/workflows/ci-cd.yml:curl-auth-user:96
+396af02579f594cac41f40d854f0b7cbb8fd9331:.github/workflows/ci-cd.yml:curl-auth-user:98

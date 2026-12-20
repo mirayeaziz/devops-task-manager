@@ -85,17 +85,22 @@ jobs:
           done
 
       - name: SonarQube scan + Quality Gate
+        env:
+          SONAR_DEFAULT_USER: admin
+          SONAR_DEFAULT_PASS: admin
         run: |
-          TOKEN=$(curl -s -u admin:admin -X POST "http://localhost:9000/api/user_tokens/generate?name=ci-$RANDOM" | jq -r .token)
+          # Throwaway SonarQube container: default login is only used inside this CI job
+          AUTH=$(printf '%s:%s' "$SONAR_DEFAULT_USER" "$SONAR_DEFAULT_PASS" | base64)
+          TOKEN=$(curl -s -H "Authorization: Basic $AUTH" -X POST "http://localhost:9000/api/user_tokens/generate?name=ci-$RANDOM" | jq -r .token)
           test -n "$TOKEN" && test "$TOKEN" != "null"
           docker run --rm --network host -v "$PWD:/usr/src" \
             -e SONAR_HOST_URL=http://localhost:9000 -e SONAR_TOKEN="$TOKEN" \
             sonarsource/sonar-scanner-cli:latest \
             -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300
           echo "## SonarQube results" >> $GITHUB_STEP_SUMMARY
-          curl -s -u "$TOKEN:" "http://localhost:9000/api/measures/component?component=taskmanager&metricKeys=bugs,vulnerabilities,code_smells,security_hotspots,coverage,duplicated_lines_density,ncloc" \
+          curl -s -H "Authorization: Bearer $TOKEN" "http://localhost:9000/api/measures/component?component=taskmanager&metricKeys=bugs,vulnerabilities,code_smells,security_hotspots,coverage,duplicated_lines_density,ncloc" \
             | jq -r '.component.measures[] | "- **\(.metric)**: \(.value)"' >> $GITHUB_STEP_SUMMARY
-          curl -s -u "$TOKEN:" "http://localhost:9000/api/qualitygates/project_status?projectKey=taskmanager" \
+          curl -s -H "Authorization: Bearer $TOKEN" "http://localhost:9000/api/qualitygates/project_status?projectKey=taskmanager" \
             | jq -r '"- **Quality Gate**: \(.projectStatus.status)"' >> $GITHUB_STEP_SUMMARY
 
   # ------------------------------------------------------------------ STAGE 2
