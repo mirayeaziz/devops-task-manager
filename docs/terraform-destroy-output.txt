@@ -1,0 +1,475 @@
+﻿tls_private_key.ssh: Refreshing state... [id=f1e72aeba2f2e99589a3df46919b0f6ef10dfaa1]
+local_sensitive_file.private_key: Refreshing state... [id=2a5c8b0c932e22c96b497f11485b397aa440d664]
+data.aws_ami.ubuntu: Reading...
+data.aws_availability_zones.available: Reading...
+aws_key_pair.deployer: Refreshing state... [id=taskmanager-key]
+aws_vpc.main: Refreshing state... [id=vpc-048092dab3689f22b]
+data.aws_availability_zones.available: Read complete after 1s [id=us-east-1]
+data.aws_ami.ubuntu: Read complete after 2s [id=ami-0bc61800db4b2b4d5]
+aws_internet_gateway.igw: Refreshing state... [id=igw-010889e96340bd96a]
+aws_subnet.public[0]: Refreshing state... [id=subnet-0e750304dc5377410]
+aws_subnet.public[1]: Refreshing state... [id=subnet-0d1bdc6fdbc03d89b]
+aws_security_group.app: Refreshing state... [id=sg-087fa545e970d7acd]
+aws_route_table.public: Refreshing state... [id=rtb-0389fec79c0af6046]
+aws_route_table_association.public[1]: Refreshing state... [id=rtbassoc-01a555a07023d4855]
+aws_route_table_association.public[0]: Refreshing state... [id=rtbassoc-0bb5e7c450dd9e42d]
+aws_instance.app: Refreshing state... [id=i-0b4ce4b08ab8dc041]
+local_file.ansible_inventory: Refreshing state... [id=2c25aac5e550a2d50fcb2d9bcf4b31049c4fb6b9]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # aws_instance.app will be destroyed
+  - resource "aws_instance" "app" {
+      - ami                                  = "ami-0bc61800db4b2b4d5" -> null
+      - arn                                  = "arn:aws:ec2:us-east-1:429056788115:instance/i-0b4ce4b08ab8dc041" -> null
+      - associate_public_ip_address          = true -> null
+      - availability_zone                    = "us-east-1a" -> null
+      - cpu_core_count                       = 1 -> null
+      - cpu_threads_per_core                 = 2 -> null
+      - disable_api_stop                     = false -> null
+      - disable_api_termination              = false -> null
+      - ebs_optimized                        = false -> null
+      - get_password_data                    = false -> null
+      - hibernation                          = false -> null
+      - id                                   = "i-0b4ce4b08ab8dc041" -> null
+      - instance_initiated_shutdown_behavior = "stop" -> null
+      - instance_state                       = "running" -> null
+      - instance_type                        = "t3.micro" -> null
+      - ipv6_address_count                   = 0 -> null
+      - ipv6_addresses                       = [] -> null
+      - key_name                             = "taskmanager-key" -> null
+      - monitoring                           = false -> null
+      - placement_partition_number           = 0 -> null
+      - primary_network_interface_id         = "eni-033aa1be052f5bd7c" -> null
+      - private_dns                          = "ip-10-0-0-51.ec2.internal" -> null
+      - private_ip                           = "10.0.0.51" -> null
+      - public_dns                           = "ec2-44-192-126-189.compute-1.amazonaws.com" -> null
+      - public_ip                            = "44.192.126.189" -> null
+      - secondary_private_ips                = [] -> null
+      - security_groups                      = [] -> null
+      - source_dest_check                    = true -> null
+      - subnet_id                            = "subnet-0e750304dc5377410" -> null
+      - tags                                 = {
+          - "Name" = "taskmanager-app-server"
+          - "Role" = "app"
+        } -> null
+      - tags_all                             = {
+          - "ManagedBy" = "Terraform"
+          - "Name"      = "taskmanager-app-server"
+          - "Owner"     = "Miraye Aziz"
+          - "Project"   = "taskmanager"
+          - "Role"      = "app"
+        } -> null
+      - tenancy                              = "default" -> null
+      - user_data_replace_on_change          = false -> null
+      - vpc_security_group_ids               = [
+          - "sg-087fa545e970d7acd",
+        ] -> null
+        # (7 unchanged attributes hidden)
+
+      - capacity_reservation_specification {
+          - capacity_reservation_preference = "open" -> null
+        }
+
+      - cpu_options {
+          - core_count       = 1 -> null
+          - threads_per_core = 2 -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - credit_specification {
+          - cpu_credits = "unlimited" -> null
+        }
+
+      - enclave_options {
+          - enabled = false -> null
+        }
+
+      - maintenance_options {
+          - auto_recovery = "default" -> null
+        }
+
+      - metadata_options {
+          - http_endpoint               = "enabled" -> null
+          - http_protocol_ipv6          = "disabled" -> null
+          - http_put_response_hop_limit = 2 -> null
+          - http_tokens                 = "required" -> null
+          - instance_metadata_tags      = "disabled" -> null
+        }
+
+      - private_dns_name_options {
+          - enable_resource_name_dns_a_record    = false -> null
+          - enable_resource_name_dns_aaaa_record = false -> null
+          - hostname_type                        = "ip-name" -> null
+        }
+
+      - root_block_device {
+          - delete_on_termination = true -> null
+          - device_name           = "/dev/sda1" -> null
+          - encrypted             = true -> null
+          - iops                  = 3000 -> null
+          - kms_key_id            = "arn:aws:kms:us-east-1:429056788115:key/3d0efe2f-0dc9-4c68-8db6-00ff79f41db6" -> null
+          - tags                  = {} -> null
+          - tags_all              = {
+              - "ManagedBy" = "Terraform"
+              - "Owner"     = "Miraye Aziz"
+              - "Project"   = "taskmanager"
+            } -> null
+          - throughput            = 125 -> null
+          - volume_id             = "vol-0750d29d555f8a7d8" -> null
+          - volume_size           = 20 -> null
+          - volume_type           = "gp3" -> null
+        }
+    }
+
+  # aws_internet_gateway.igw will be destroyed
+  - resource "aws_internet_gateway" "igw" {
+      - arn      = "arn:aws:ec2:us-east-1:429056788115:internet-gateway/igw-010889e96340bd96a" -> null
+      - id       = "igw-010889e96340bd96a" -> null
+      - owner_id = "429056788115" -> null
+      - tags     = {
+          - "Name" = "taskmanager-igw"
+        } -> null
+      - tags_all = {
+          - "ManagedBy" = "Terraform"
+          - "Name"      = "taskmanager-igw"
+          - "Owner"     = "Miraye Aziz"
+          - "Project"   = "taskmanager"
+        } -> null
+      - vpc_id   = "vpc-048092dab3689f22b" -> null
+    }
+
+  # aws_key_pair.deployer will be destroyed
+  - resource "aws_key_pair" "deployer" {
+      - arn             = "arn:aws:ec2:us-east-1:429056788115:key-pair/taskmanager-key" -> null
+      - fingerprint     = "5nicDhQ9YchD/edgMfFtCwsdp3F1XWmgqcLBEiGnAhM=" -> null
+      - id              = "taskmanager-key" -> null
+      - key_name        = "taskmanager-key" -> null
+      - key_pair_id     = "key-0a1a2d6e302cb7eaf" -> null
+      - key_type        = "ed25519" -> null
+      - public_key      = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBrGaZ9PGeYrhHRHcXWK81OqnpChoASmaTbv/47/AHWY" -> null
+      - tags            = {} -> null
+      - tags_all        = {
+          - "ManagedBy" = "Terraform"
+          - "Owner"     = "Miraye Aziz"
+          - "Project"   = "taskmanager"
+        } -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_route_table.public will be destroyed
+  - resource "aws_route_table" "public" {
+      - arn              = "arn:aws:ec2:us-east-1:429056788115:route-table/rtb-0389fec79c0af6046" -> null
+      - id               = "rtb-0389fec79c0af6046" -> null
+      - owner_id         = "429056788115" -> null
+      - propagating_vgws = [] -> null
+      - route            = [
+          - {
+              - cidr_block                 = "0.0.0.0/0"
+              - gateway_id                 = "igw-010889e96340bd96a"
+                # (11 unchanged attributes hidden)
+            },
+        ] -> null
+      - tags             = {
+          - "Name" = "taskmanager-public-rt"
+        } -> null
+      - tags_all         = {
+          - "ManagedBy" = "Terraform"
+          - "Name"      = "taskmanager-public-rt"
+          - "Owner"     = "Miraye Aziz"
+          - "Project"   = "taskmanager"
+        } -> null
+      - vpc_id           = "vpc-048092dab3689f22b" -> null
+    }
+
+  # aws_route_table_association.public[0] will be destroyed
+  - resource "aws_route_table_association" "public" {
+      - id             = "rtbassoc-0bb5e7c450dd9e42d" -> null
+      - route_table_id = "rtb-0389fec79c0af6046" -> null
+      - subnet_id      = "subnet-0e750304dc5377410" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_route_table_association.public[1] will be destroyed
+  - resource "aws_route_table_association" "public" {
+      - id             = "rtbassoc-01a555a07023d4855" -> null
+      - route_table_id = "rtb-0389fec79c0af6046" -> null
+      - subnet_id      = "subnet-0d1bdc6fdbc03d89b" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_security_group.app will be destroyed
+  - resource "aws_security_group" "app" {
+      - arn                    = "arn:aws:ec2:us-east-1:429056788115:security-group/sg-087fa545e970d7acd" -> null
+      - description            = "Task Manager app server" -> null
+      - egress                 = [
+          - {
+              - cidr_blocks      = [
+                  - "0.0.0.0/0",
+                ]
+              - description      = "Outbound for package and image downloads"
+              - from_port        = 0
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "-1"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 0
+            },
+        ] -> null
+      - id                     = "sg-087fa545e970d7acd" -> null
+      - ingress                = [
+          - {
+              - cidr_blocks      = [
+                  - "0.0.0.0/0",
+                ]
+              - description      = "HTTP for the web app"
+              - from_port        = 80
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 80
+            },
+          - {
+              - cidr_blocks      = [
+                  - "175.107.255.194/32",
+                ]
+              - description      = "Node exporter metrics only from my IP (monitoring)"
+              - from_port        = 9100
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 9100
+            },
+          - {
+              - cidr_blocks      = [
+                  - "175.107.255.194/32",
+                ]
+              - description      = "SSH only from my IP"
+              - from_port        = 22
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 22
+            },
+        ] -> null
+      - name                   = "taskmanager-app-sg" -> null
+      - owner_id               = "429056788115" -> null
+      - revoke_rules_on_delete = false -> null
+      - tags                   = {
+          - "Name" = "taskmanager-app-sg"
+        } -> null
+      - tags_all               = {
+          - "ManagedBy" = "Terraform"
+          - "Name"      = "taskmanager-app-sg"
+          - "Owner"     = "Miraye Aziz"
+          - "Project"   = "taskmanager"
+        } -> null
+      - vpc_id                 = "vpc-048092dab3689f22b" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_subnet.public[0] will be destroyed
+  - resource "aws_subnet" "public" {
+      - arn                                            = "arn:aws:ec2:us-east-1:429056788115:subnet/subnet-0e750304dc5377410" -> null
+      - assign_ipv6_address_on_creation                = false -> null
+      - availability_zone                              = "us-east-1a" -> null
+      - availability_zone_id                           = "use1-az1" -> null
+      - cidr_block                                     = "10.0.0.0/24" -> null
+      - enable_dns64                                   = false -> null
+      - enable_lni_at_device_index                     = 0 -> null
+      - enable_resource_name_dns_a_record_on_launch    = false -> null
+      - enable_resource_name_dns_aaaa_record_on_launch = false -> null
+      - id                                             = "subnet-0e750304dc5377410" -> null
+      - ipv6_native                                    = false -> null
+      - map_customer_owned_ip_on_launch                = false -> null
+      - map_public_ip_on_launch                        = true -> null
+      - owner_id                                       = "429056788115" -> null
+      - private_dns_hostname_type_on_launch            = "ip-name" -> null
+      - tags                                           = {
+          - "Name" = "taskmanager-public-1"
+        } -> null
+      - tags_all                                       = {
+          - "ManagedBy" = "Terraform"
+          - "Name"      = "taskmanager-public-1"
+          - "Owner"     = "Miraye Aziz"
+          - "Project"   = "taskmanager"
+        } -> null
+      - vpc_id                                         = "vpc-048092dab3689f22b" -> null
+        # (4 unchanged attributes hidden)
+    }
+
+  # aws_subnet.public[1] will be destroyed
+  - resource "aws_subnet" "public" {
+      - arn                                            = "arn:aws:ec2:us-east-1:429056788115:subnet/subnet-0d1bdc6fdbc03d89b" -> null
+      - assign_ipv6_address_on_creation                = false -> null
+      - availability_zone                              = "us-east-1b" -> null
+      - availability_zone_id                           = "use1-az2" -> null
+      - cidr_block                                     = "10.0.1.0/24" -> null
+      - enable_dns64                                   = false -> null
+      - enable_lni_at_device_index                     = 0 -> null
+      - enable_resource_name_dns_a_record_on_launch    = false -> null
+      - enable_resource_name_dns_aaaa_record_on_launch = false -> null
+      - id                                             = "subnet-0d1bdc6fdbc03d89b" -> null
+      - ipv6_native                                    = false -> null
+      - map_customer_owned_ip_on_launch                = false -> null
+      - map_public_ip_on_launch                        = true -> null
+      - owner_id                                       = "429056788115" -> null
+      - private_dns_hostname_type_on_launch            = "ip-name" -> null
+      - tags                                           = {
+          - "Name" = "taskmanager-public-2"
+        } -> null
+      - tags_all                                       = {
+          - "ManagedBy" = "Terraform"
+          - "Name"      = "taskmanager-public-2"
+          - "Owner"     = "Miraye Aziz"
+          - "Project"   = "taskmanager"
+        } -> null
+      - vpc_id                                         = "vpc-048092dab3689f22b" -> null
+        # (4 unchanged attributes hidden)
+    }
+
+  # aws_vpc.main will be destroyed
+  - resource "aws_vpc" "main" {
+      - arn                                  = "arn:aws:ec2:us-east-1:429056788115:vpc/vpc-048092dab3689f22b" -> null
+      - assign_generated_ipv6_cidr_block     = false -> null
+      - cidr_block                           = "10.0.0.0/16" -> null
+      - default_network_acl_id               = "acl-0a1d8e8527081a12f" -> null
+      - default_route_table_id               = "rtb-02ee4e10076f8ea8a" -> null
+      - default_security_group_id            = "sg-09079b9c881a62df0" -> null
+      - dhcp_options_id                      = "dopt-095f87210abb43442" -> null
+      - enable_dns_hostnames                 = true -> null
+      - enable_dns_support                   = true -> null
+      - enable_network_address_usage_metrics = false -> null
+      - id                                   = "vpc-048092dab3689f22b" -> null
+      - instance_tenancy                     = "default" -> null
+      - ipv6_netmask_length                  = 0 -> null
+      - main_route_table_id                  = "rtb-02ee4e10076f8ea8a" -> null
+      - owner_id                             = "429056788115" -> null
+      - tags                                 = {
+          - "Name" = "taskmanager-vpc"
+        } -> null
+      - tags_all                             = {
+          - "ManagedBy" = "Terraform"
+          - "Name"      = "taskmanager-vpc"
+          - "Owner"     = "Miraye Aziz"
+          - "Project"   = "taskmanager"
+        } -> null
+        # (4 unchanged attributes hidden)
+    }
+
+  # local_file.ansible_inventory will be destroyed
+  - resource "local_file" "ansible_inventory" {
+      - content              = <<-EOT
+            # GENERATED BY TERRAFORM - do not edit by hand
+            [app]
+            app-server ansible_host=44.192.126.189
+            
+            [all:vars]
+            ansible_user=ubuntu
+            ansible_ssh_private_key_file=D:/devops-task-manager/terraform/taskmanager-key.pem
+            ansible_python_interpreter=/usr/bin/python3
+            ansible_ssh_common_args='-o StrictHostKeyChecking=accept-new'
+        EOT -> null
+      - content_base64sha256 = "2YgYQWKARvdcnTWlvaRwMKFpMvo+Nxg3EPcyfn1oHdo=" -> null
+      - content_base64sha512 = "mNfdkLUFwsOhICgppqhowtOiKmcOb1ENRsFAE9yKpS3wjBVpdCB9mRvXRpf0stxlgFM0aCvLDwr36i06N07JKw==" -> null
+      - content_md5          = "8dd9e2849b3c3132c5c7b5de511d2f9d" -> null
+      - content_sha1         = "2c25aac5e550a2d50fcb2d9bcf4b31049c4fb6b9" -> null
+      - content_sha256       = "d9881841628046f75c9d35a5bda47030a16932fa3e37183710f7327e7d681dda" -> null
+      - content_sha512       = "98d7dd90b505c2c3a1202829a6a868c2d3a22a670e6f510d46c14013dc8aa52df08c156974207d991bd74697f4b2dc65805334682bcb0f0af7ea2d3a374ec92b" -> null
+      - directory_permission = "0777" -> null
+      - file_permission      = "0777" -> null
+      - filename             = "./../ansible/inventory/hosts.ini" -> null
+      - id                   = "2c25aac5e550a2d50fcb2d9bcf4b31049c4fb6b9" -> null
+    }
+
+  # local_sensitive_file.private_key will be destroyed
+  - resource "local_sensitive_file" "private_key" {
+      - content              = (sensitive value) -> null
+      - content_base64sha256 = "guVeSZTdLp2g8FLRxIrCph7gr6RCUvHUJwh0IdH/oA8=" -> null
+      - content_base64sha512 = "tImgMPvK65VSt6CDn9CtSL5szxtlzqSwVK46KM008/Ufg0g076EmooaPwesSLgL7Mcb7B1Y8HDRx3YDSi8IpJw==" -> null
+      - content_md5          = "b84dd94a465e1870cbd39fa7f4bf4cd9" -> null
+      - content_sha1         = "2a5c8b0c932e22c96b497f11485b397aa440d664" -> null
+      - content_sha256       = "82e55e4994dd2e9da0f052d1c48ac2a61ee0afa44252f1d427087421d1ffa00f" -> null
+      - content_sha512       = "b489a030fbcaeb9552b7a0839fd0ad48be6ccf1b65cea4b054ae3a28cd34f3f51f834834efa126a2868fc1eb122e02fb31c6fb07563c1c3471dd80d28bc22927" -> null
+      - directory_permission = "0700" -> null
+      - file_permission      = "0600" -> null
+      - filename             = "./taskmanager-key.pem" -> null
+      - id                   = "2a5c8b0c932e22c96b497f11485b397aa440d664" -> null
+    }
+
+  # tls_private_key.ssh will be destroyed
+  - resource "tls_private_key" "ssh" {
+      - algorithm                     = "ED25519" -> null
+      - ecdsa_curve                   = "P224" -> null
+      - id                            = "f1e72aeba2f2e99589a3df46919b0f6ef10dfaa1" -> null
+      - private_key_openssh           = (sensitive value) -> null
+      - private_key_pem               = (sensitive value) -> null
+      - private_key_pem_pkcs8         = (sensitive value) -> null
+      - public_key_fingerprint_md5    = "cf:1b:96:39:44:d1:23:ea:7c:bb:20:32:d4:80:b1:d8" -> null
+      - public_key_fingerprint_sha256 = "SHA256:5nicDhQ9YchD/edgMfFtCwsdp3F1XWmgqcLBEiGnAhM" -> null
+      - public_key_openssh            = <<-EOT
+            ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBrGaZ9PGeYrhHRHcXWK81OqnpChoASmaTbv/47/AHWY
+        EOT -> null
+      - public_key_pem                = <<-EOT
+            -----BEGIN PUBLIC KEY-----
+            MCowBQYDK2VwAyEAGsZpn08Z5iuEdEdxdYrzU6qekKGgBKZpNu//jv8AdZg=
+            -----END PUBLIC KEY-----
+        EOT -> null
+      - rsa_bits                      = 2048 -> null
+    }
+
+Plan: 0 to add, 0 to change, 13 to destroy.
+
+Changes to Outputs:
+  - ansible_inventory_file = "./../ansible/inventory/hosts.ini" -> null
+  - app_server_public_ip   = "44.192.126.189" -> null
+  - app_url                = "http://44.192.126.189" -> null
+  - public_subnet_ids      = [
+      - "subnet-0e750304dc5377410",
+      - "subnet-0d1bdc6fdbc03d89b",
+    ] -> null
+  - ssh_command            = "ssh -i terraform/taskmanager-key.pem ubuntu@44.192.126.189" -> null
+  - vpc_id                 = "vpc-048092dab3689f22b" -> null
+local_file.ansible_inventory: Destroying... [id=2c25aac5e550a2d50fcb2d9bcf4b31049c4fb6b9]
+local_file.ansible_inventory: Destruction complete after 0s
+local_sensitive_file.private_key: Destroying... [id=2a5c8b0c932e22c96b497f11485b397aa440d664]
+local_sensitive_file.private_key: Destruction complete after 0s
+aws_route_table_association.public[0]: Destroying... [id=rtbassoc-0bb5e7c450dd9e42d]
+aws_route_table_association.public[1]: Destroying... [id=rtbassoc-01a555a07023d4855]
+aws_instance.app: Destroying... [id=i-0b4ce4b08ab8dc041]
+aws_route_table_association.public[1]: Destruction complete after 1s
+aws_route_table_association.public[0]: Destruction complete after 1s
+aws_route_table.public: Destroying... [id=rtb-0389fec79c0af6046]
+aws_route_table.public: Destruction complete after 2s
+aws_internet_gateway.igw: Destroying... [id=igw-010889e96340bd96a]
+aws_instance.app: Still destroying... [id=i-0b4ce4b08ab8dc041, 00m10s elapsed]
+aws_internet_gateway.igw: Still destroying... [id=igw-010889e96340bd96a, 00m10s elapsed]
+aws_instance.app: Still destroying... [id=i-0b4ce4b08ab8dc041, 00m20s elapsed]
+aws_internet_gateway.igw: Still destroying... [id=igw-010889e96340bd96a, 00m20s elapsed]
+aws_internet_gateway.igw: Destruction complete after 21s
+aws_instance.app: Destruction complete after 24s
+aws_key_pair.deployer: Destroying... [id=taskmanager-key]
+aws_subnet.public[1]: Destroying... [id=subnet-0d1bdc6fdbc03d89b]
+aws_subnet.public[0]: Destroying... [id=subnet-0e750304dc5377410]
+aws_security_group.app: Destroying... [id=sg-087fa545e970d7acd]
+aws_key_pair.deployer: Destruction complete after 0s
+tls_private_key.ssh: Destroying... [id=f1e72aeba2f2e99589a3df46919b0f6ef10dfaa1]
+tls_private_key.ssh: Destruction complete after 0s
+aws_subnet.public[0]: Destruction complete after 1s
+aws_subnet.public[1]: Destruction complete after 1s
+aws_security_group.app: Destruction complete after 2s
+aws_vpc.main: Destroying... [id=vpc-048092dab3689f22b]
+aws_vpc.main: Destruction complete after 1s
+
+Destroy complete! Resources: 13 destroyed.
