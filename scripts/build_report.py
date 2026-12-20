@@ -374,7 +374,8 @@ figure('fig20-github-actions-runs.png', 'GitHub Actions run history for the bran
 figure('fig21-github-actions-pipeline.png', 'Successful GitHub Actions run: code checks, build/scan/test/push and Kubernetes deploy')
 if os.path.exists(os.path.join(SHOTS, 'fig18a-jenkins-branches.png')):
     figure('fig18a-jenkins-branches.png', 'Jenkins multibranch pipeline created automatically from code')
-figure('fig18-jenkins-pipeline.png', 'Jenkins stage view for the main branch')
+figure('fig18-jenkins-pipeline.png', 'Jenkins stage view: build #4 passed every stage; build #1 shows the pipeline stopping at a failed stage')
+figure('fig18b-jenkins-graph.png', 'Jenkins build #4: successful, with test results and Trivy report saved as artifacts')
 
 # 6.6
 doc.add_heading('6.6 Module 6: Automated Testing', level=2)
@@ -433,8 +434,8 @@ table(['Requirement', 'Result'], [
     ['Cloud', 'App deployed on AWS EC2 (t3.micro) and reachable over HTTP; resources destroyed afterwards'],
     ['Orchestration', '5 pods running on Minikube; PV/PVC bound; scaled 2 to 4 replicas; deleted pod replaced automatically'],
     ['IaC / configuration', 'terraform apply created 13 resources; Ansible run ok=18, changed=15, failed=0'],
-    ['CI/CD', 'GitHub Actions pipeline green end to end (3 jobs); Jenkins pipeline with the same stages'],
-    ['Testing', 'Playwright 4/4, Selenium 2/2, unit tests 6/6 passing in the pipeline'],
+    ['CI/CD', 'GitHub Actions pipeline green end to end (3 jobs); Jenkins build #4 passed all 10 stages'],
+    ['Testing', 'Playwright 4/4, Selenium 2/2, unit tests 6/6 passing in both pipelines'],
     ['Monitoring', 'All Prometheus targets UP; Grafana dashboard provisioned; AppDown alert fired when the backend stopped'],
     ['DevSecOps', 'SonarQube quality gate passed; Trivy found CRITICAL CVEs that were fixed; no secrets leaked'],
 ], widths=[1.6, 4.9], caption='Summary of results')
